@@ -7,21 +7,45 @@
   <link rel="stylesheet" href="./src/style.css">
   <style>
     body {
-      margin: clamp(1rem, 5vw, 4rem);
+      margin: 0;
       background: #f5f3e9;
       color: #3d523d;
       font: 1rem/1.5 system-ui, sans-serif;
+    }
+    .reader {
+      display: grid;
+      grid-template-columns: minmax(14rem, 24%) minmax(0, 1fr);
+      height: 100dvh;
+    }
+    .reader__details {
+      min-height: 0;
+      overflow: auto;
+      padding: 1rem;
+      background: #3d523d;
+      color: #fff;
+    }
+    .reader__details h1 { margin-top: 0; font-size: 1.35rem; line-height: 1.2; }
+    .reader__details h2 { font-size: 1rem; }
+    .reader__pane { min-height: 0; overflow: hidden; }
+    @media (max-width: 720px) {
+      .reader { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+      .reader__details { grid-row: 2; max-height: 34dvh; }
+      .reader__pane { grid-row: 1; }
     }
     a { color: inherit; }
     button { font: inherit; }
   </style>
 </head>
 <body>
-  <main id="paper"></main>
+  <main class="reader">
+    <aside id="details" class="reader__details" aria-label="Publication information"></aside>
+    <section id="paper" class="reader__pane" aria-label="Publication preview"></section>
+  </main>
   <script type="module">
     import { renderPublication } from './src/viewer.js';
 
     renderPublication(document.querySelector('#paper'), {
+      detailsContainer: document.querySelector('#details'),
       paper: {
         title: 'The use of Multi-Sensory Environments with autistic children',
         author: 'Katy L. Unwin and colleagues',

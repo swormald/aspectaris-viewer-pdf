@@ -33,13 +33,13 @@ function mountWebsite(container, url, title) {
   container.replaceChildren(frame);
 }
 
-async function mountDocument(container, pdf, website, title) {
+async function mountDocument(container, pdf, website, title, detailsContainer) {
   if (!pdf) {
     mountWebsite(container, website, title);
     return;
   }
   const document = container.ownerDocument;
-  const status = element(document, 'p', 'Loading PDF…');
+  const status = element(document, 'p', 'Loading PDF…', 'publication-detail__status');
   status.setAttribute('role', 'status');
   container.replaceChildren(status);
   try {
@@ -57,15 +57,20 @@ async function mountDocument(container, pdf, website, title) {
   } catch {
     if (!container.isConnected) return;
     status.textContent = 'PDF preview unavailable. You can open the PDF directly using the link above.';
+    if (detailsContainer && detailsContainer !== container) detailsContainer.append(status);
     if (website) {
-      const fallback = element(document, 'div');
-      mountWebsite(fallback, website, title);
-      container.append(fallback);
+      if (detailsContainer) {
+        mountWebsite(container, website, title);
+      } else {
+        const fallback = element(document, 'div');
+        mountWebsite(fallback, website, title);
+        container.append(fallback);
+      }
     }
   }
 }
 
-export function renderPublication(container, { paper, organizations = new Map(), recordUrl, assetsBase = recordUrl }) {
+export function renderPublication(container, { paper, organizations = new Map(), recordUrl, assetsBase = recordUrl, detailsContainer }) {
   const document = container.ownerDocument;
   const detail = element(document, 'article', null, 'publication-detail');
   detail.append(element(document, 'h1', paper.title));
@@ -115,9 +120,16 @@ export function renderPublication(container, { paper, organizations = new Map(),
   }
 
   const preview = element(document, 'section', null, 'publication-detail__preview');
-  if (pdf || renderableWebsite) detail.append(preview);
+  const hasPreview = Boolean(pdf || renderableWebsite);
+  if (!detailsContainer && hasPreview) detail.append(preview);
   if (facts.childElementCount) detail.append(facts);
   if (affiliations.childElementCount) detail.append(element(document, 'h2', 'Organizations'), affiliations);
-  container.replaceChildren(detail);
-  if (pdf || renderableWebsite) mountDocument(preview, pdf, renderableWebsite, paper.title);
+  if (detailsContainer) {
+    detailsContainer.replaceChildren(detail);
+    preview.classList.add('publication-detail__preview--fill');
+    container.replaceChildren(preview);
+  } else {
+    container.replaceChildren(detail);
+  }
+  if (hasPreview) mountDocument(preview, pdf, renderableWebsite, paper.title, detailsContainer ? detail : undefined);
 }
