@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aspectaris PDF viewer</title>
+  <link rel="stylesheet" href="./src/style.css">
+  <style>
+    body {
+      margin: clamp(1rem, 5vw, 4rem);
+      background: #f5f3e9;
+      color: #3d523d;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    a { color: inherit; }
+    button { font: inherit; }
+  </style>
+</head>
+<body>
+  <main id="paper"></main>
+  <script type="module">
+    import { renderPublication } from './src/viewer.js';
+
+    renderPublication(document.querySelector('#paper'), {
+      paper: {
+        title: 'The use of Multi-Sensory Environments with autistic children',
+        author: 'Katy L. Unwin and colleagues',
+        year: 2022,
+        design: 'Within-participant study',
+        population: 'Autistic children',
+        age: '4–12 years',
+        strategy: 'Multisensory environment',
+        outcome: 'Behavior during use of the room',
+        organizations: [{ id: 'cardiff', role: 'Research organization' }],
+        source: 'https://orca.cardiff.ac.uk/id/eprint/144111/',
+        pdf: 'https://orca.cardiff.ac.uk/id/eprint/144111/2/13623613211050176.pdf',
+      },
+      organizations: new Map([
+        ['cardiff', {
+          name: 'Cardiff University',
+          website: 'https://www.cardiff.ac.uk/',
+        }],
+      ]),
+    });
+  </script>
+</body>
+</html>
