@@ -21,10 +21,10 @@
   gap: 1rem;
 }
 
-.publication-detail__pdf {
+.publication-detail__frame {
   display: block;
   width: 100%;
-  height: min(38rem, 65vh);
+  height: 72dvh;
   border: 1px solid currentColor;
 }
 

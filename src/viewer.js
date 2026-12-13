@@ -5,10 +5,10 @@ function element(document, tag, text, className) {
   return node;
 }
 
-function resourceUrl(value) {
+function resourceUrl(value, base) {
   if (!value) return;
   try {
-    const parsed = new URL(value);
+    const parsed = new URL(value, base);
     if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
   } catch {
     // A missing or malformed source can be omitted from the viewer.
@@ -23,7 +23,49 @@ function sourceLink(document, label, href) {
   return link;
 }
 
-export function renderPublication(container, { paper, organizations = new Map() }) {
+function mountWebsite(container, url, title) {
+  if (!url) return;
+  const frame = element(container.ownerDocument, 'iframe', null, 'publication-detail__frame');
+  frame.title = title + ' website';
+  frame.setAttribute('sandbox', 'allow-scripts');
+  frame.referrerPolicy = 'no-referrer';
+  frame.src = url;
+  container.replaceChildren(frame);
+}
+
+async function mountDocument(container, pdf, website, title) {
+  if (!pdf) {
+    mountWebsite(container, website, title);
+    return;
+  }
+  const document = container.ownerDocument;
+  const status = element(document, 'p', 'Loading PDF…');
+  status.setAttribute('role', 'status');
+  container.replaceChildren(status);
+  try {
+    const response = await fetch(pdf, { credentials: 'omit' });
+    if (!response.ok) throw new Error('PDF request failed.');
+    const bytes = await response.blob();
+    if (!/^%PDF-/.test(await bytes.slice(0, 5).text())) throw new Error('Expected PDF bytes.');
+    if (!container.isConnected) return;
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    document.defaultView?.addEventListener('pagehide', () => URL.revokeObjectURL(url), { once: true });
+    const frame = element(document, 'iframe', null, 'publication-detail__frame');
+    frame.title = title + ' PDF';
+    frame.src = url;
+    container.replaceChildren(frame);
+  } catch {
+    if (!container.isConnected) return;
+    status.textContent = 'PDF preview unavailable. You can open the PDF directly using the link above.';
+    if (website) {
+      const fallback = element(document, 'div');
+      mountWebsite(fallback, website, title);
+      container.append(fallback);
+    }
+  }
+}
+
+export function renderPublication(container, { paper, organizations = new Map(), recordUrl, assetsBase = recordUrl }) {
   const document = container.ownerDocument;
   const detail = element(document, 'article', null, 'publication-detail');
   detail.append(element(document, 'h1', paper.title));
@@ -41,7 +83,6 @@ export function renderPublication(container, { paper, organizations = new Map() 
       facts.append(element(document, 'dt', label), element(document, 'dd', value));
     }
   }
-  if (facts.childElementCount) detail.append(facts);
 
   const affiliations = element(document, 'ul');
   for (const { id, role, source } of paper.organizations ?? []) {
@@ -55,27 +96,19 @@ export function renderPublication(container, { paper, organizations = new Map() 
     if (reference) row.append(' · ', sourceLink(document, 'Source', reference));
     affiliations.append(row);
   }
-  if (affiliations.childElementCount) detail.append(element(document, 'h2', 'Organizations'), affiliations);
-
   const links = element(document, 'p', null, 'publication-detail__links');
-  const source = resourceUrl(paper.source);
+  const source = resourceUrl(paper.source || paper.record_url, recordUrl);
+  const website = resourceUrl(paper.website, recordUrl) || source;
+  const pdf = resourceUrl(paper.pdf_asset?.path, assetsBase) || resourceUrl(paper.pdf, recordUrl);
   if (source) links.append(sourceLink(document, 'Open publication source', source));
-
-  const pdf = resourceUrl(paper.pdf);
-  if (pdf) {
-    links.append(sourceLink(document, 'Open PDF', pdf));
-    const preview = element(document, 'button', 'Preview PDF');
-    preview.type = 'button';
-    preview.addEventListener('click', () => {
-      const frame = element(document, 'iframe', null, 'publication-detail__pdf');
-      frame.src = pdf;
-      frame.title = paper.title + ' PDF';
-      frame.referrerPolicy = 'no-referrer';
-      detail.append(frame);
-      preview.remove();
-    }, { once: true });
-    links.append(preview);
-  }
+  if (website && website !== source) links.append(sourceLink(document, 'Open website', website));
+  if (pdf) links.append(sourceLink(document, 'Open PDF', pdf));
   if (links.childElementCount) detail.append(links);
+
+  const preview = element(document, 'section', null, 'publication-detail__preview');
+  if (pdf || website) detail.append(preview);
+  if (facts.childElementCount) detail.append(facts);
+  if (affiliations.childElementCount) detail.append(element(document, 'h2', 'Organizations'), affiliations);
   container.replaceChildren(detail);
+  if (pdf || website) mountDocument(preview, pdf, website, paper.title);
 }
