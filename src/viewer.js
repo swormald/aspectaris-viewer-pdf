@@ -104,11 +104,17 @@ export function renderPublication(container, { paper, organizations = new Map(),
   if (website && website !== source) links.append(sourceLink(document, 'Open website', website));
   if (pdf) links.append(sourceLink(document, 'Open PDF', pdf));
   if (links.childElementCount) detail.append(links);
+  const summary = paper.summary || paper.abstract;
+  if (summary) detail.append(element(document, 'p', summary));
+  const renderableWebsite = paper.access === 'Publisher access' && !paper.website ? undefined : website;
+  if (!pdf && !renderableWebsite && paper.access === 'Publisher access') {
+    detail.append(element(document, 'p', 'This record links to the publisher. No open full-text copy is cataloged.'));
+  }
 
   const preview = element(document, 'section', null, 'publication-detail__preview');
-  if (pdf || website) detail.append(preview);
+  if (pdf || renderableWebsite) detail.append(preview);
   if (facts.childElementCount) detail.append(facts);
   if (affiliations.childElementCount) detail.append(element(document, 'h2', 'Organizations'), affiliations);
   container.replaceChildren(detail);
-  if (pdf || website) mountDocument(preview, pdf, website, paper.title);
+  if (pdf || renderableWebsite) mountDocument(preview, pdf, renderableWebsite, paper.title);
 }
