@@ -44,27 +44,39 @@
   <script type="module">
     import { renderPublication } from './src/viewer.js';
 
+    const paper = {
+      "title": "A systematic review of Ayres Sensory Integration intervention for children with autism",
+      "year": 2019,
+      "author": "Schoen et al.",
+      "design": "Systematic review",
+      "age": "4–12 years (scope of review)",
+      "strategy": "Ayres Sensory Integration",
+      "population": "Autism and sensory differences",
+      "outcome": "Participation and functional outcomes",
+      "source": "https://jdc.jefferson.edu/otfp/70/",
+      "organizations": [
+        {
+          "id": "376388a6-3c8f-5035-88ee-87830372e1c4",
+          "role": "Research affiliation or study collaborator",
+          "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6590432/"
+        }
+      ],
+      "summary": "A systematic review of Ayres Sensory Integration studies that applied Council for Exceptional Children evidence standards.",
+      "embed": false,
+      "pdf_asset": {
+        "path": "data/pdfs/schoen-asi-review.pdf",
+        "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6590432.1/PMC6590432.1.pdf",
+        "license": "CC-BY-4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "sha256": "3bf312d9103ee49af8711c6892a842bc3d1c5d6d2df828e634bbc96334808aa9",
+        "changes": "None"
+      }
+    };
     renderPublication(document.querySelector('#paper'), {
       detailsContainer: document.querySelector('#details'),
-      paper: {
-        title: 'The use of Multi-Sensory Environments with autistic children',
-        author: 'Katy L. Unwin and colleagues',
-        year: 2022,
-        design: 'Within-participant study',
-        population: 'Autistic children',
-        age: '4–12 years',
-        strategy: 'Multisensory environment',
-        outcome: 'Behavior during use of the room',
-        organizations: [{ id: 'cardiff', role: 'Research organization' }],
-        source: 'https://orca.cardiff.ac.uk/id/eprint/144111/',
-        pdf: 'https://orca.cardiff.ac.uk/id/eprint/144111/2/13623613211050176.pdf',
-      },
-      organizations: new Map([
-        ['cardiff', {
-          name: 'Cardiff University',
-          website: 'https://www.cardiff.ac.uk/',
-        }],
-      ]),
+      assetsBase: 'https://raw.githubusercontent.com/swormald/aspectaris-db-ot-publications/2ba4eb709c121cee9c203adc9e6262da40c89e4d/manifest.json',
+      paper,
+      organizations: new Map([["376388a6-3c8f-5035-88ee-87830372e1c4", {"name": "Thomas Jefferson University · Schaaf Laboratory", "website": "https://research.jefferson.edu/labs/researcher/schaaf-laboratory/publications.html"}]]),
     });
   </script>
 </body>
