@@ -106,8 +106,11 @@ export function renderPublication(container, { paper, organizations = new Map(),
   if (links.childElementCount) detail.append(links);
   const summary = paper.summary || paper.abstract;
   if (summary) detail.append(element(document, 'p', summary));
-  const renderableWebsite = paper.access === 'Publisher access' && !paper.website ? undefined : website;
-  if (!pdf && !renderableWebsite && paper.access === 'Publisher access') {
+  const canEmbedWebsite = paper.embed !== false && (paper.access !== 'Publisher access' || paper.website);
+  const renderableWebsite = canEmbedWebsite ? website : undefined;
+  if (!pdf && website && paper.embed === false) {
+    detail.append(element(document, 'p', 'This source opens in its own tab because it restricts embedded viewing.'));
+  } else if (!pdf && !renderableWebsite && paper.access === 'Publisher access') {
     detail.append(element(document, 'p', 'This record links to the publisher. No open full-text copy is cataloged.'));
   }
 
